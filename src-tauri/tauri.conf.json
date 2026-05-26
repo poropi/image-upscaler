@@ -1,20 +1,20 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "imageupscaling-scaffold",
+  "productName": "Image Upscaler",
   "version": "0.1.0",
-  "identifier": "jp.up-frontier.imageupscaling",
+  "identifier": "com.poropi.image-upscaler",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "windows": [
       {
-        "title": "imageupscaling-scaffold",
-        "width": 800,
-        "height": 600
+        "title": "Image Upscaler",
+        "width": 1100,
+        "height": 760
       }
     ],
     "security": {
@@ -23,7 +23,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app", "dmg"],
+    "category": "GraphicsDesign",
+    "shortDescription": "AI image upscaling using Real-ESRGAN",
+    "longDescription": "Upscale images 2x/4x using Real-ESRGAN AI models. Supports general photos and anime illustrations. Apple Silicon only.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -32,6 +35,10 @@
       "icons/icon.ico"
     ],
     "externalBin": ["binaries/realesrgan-ncnn-vulkan"],
-    "resources": ["resources/models/*"]
+    "resources": ["resources/models/*"],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    }
   }
 }
