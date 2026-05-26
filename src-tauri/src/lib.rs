@@ -1,4 +1,5 @@
 mod sidecar;
+mod state;
 mod upscale;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
