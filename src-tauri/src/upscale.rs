@@ -41,6 +41,115 @@ pub fn compute_output_path<F: Fn(&Path) -> bool>(
     candidate
 }
 
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_shell::ShellExt;
+
+use crate::sidecar::models_dir;
+use crate::state::ProcessRegistry;
+
+#[derive(Clone, Serialize)]
+struct ProgressPayload<'a> {
+    file_id: &'a str,
+    percent: f32,
+}
+
+#[tauri::command]
+pub async fn upscale_image(
+    app: AppHandle,
+    registry: State<'_, ProcessRegistry>,
+    file_id: String,
+    input_path: String,
+    scale: u8,
+    model: String,
+) -> Result<String, String> {
+    if !(scale == 2 || scale == 3 || scale == 4) {
+        return Err(format!("unsupported scale: {scale}"));
+    }
+    if model != "realesrgan-x4plus" && model != "realesrgan-x4plus-anime" {
+        return Err(format!("unsupported model: {model}"));
+    }
+
+    let input = std::path::PathBuf::from(&input_path);
+    if !input.exists() {
+        return Err(format!("input file does not exist: {input_path}"));
+    }
+
+    let models = models_dir(&app)?;
+    let output = compute_output_path(&input, scale, |p| p.exists());
+
+    let sidecar = app
+        .shell()
+        .sidecar("realesrgan-ncnn-vulkan")
+        .map_err(|e| format!("sidecar unavailable: {e}"))?
+        .args([
+            "-i",
+            input.to_str().ok_or("non-UTF8 input path")?,
+            "-o",
+            output.to_str().ok_or("non-UTF8 output path")?,
+            "-s",
+            &scale.to_string(),
+            "-n",
+            &model,
+            "-m",
+            models.to_str().ok_or("non-UTF8 models path")?,
+            "-f",
+            "png",
+        ]);
+
+    let (mut rx, child) = sidecar.spawn().map_err(|e| format!("spawn failed: {e}"))?;
+    registry.insert(file_id.clone(), child);
+
+    let app_for_events = app.clone();
+    let id_for_events = file_id.clone();
+    while let Some(event) = rx.recv().await {
+        use tauri_plugin_shell::process::CommandEvent;
+        match event {
+            CommandEvent::Stderr(bytes) | CommandEvent::Stdout(bytes) => {
+                let line = String::from_utf8_lossy(&bytes);
+                if let Some(pct) = parse_progress(&line) {
+                    let _ = app_for_events.emit(
+                        "upscale://progress",
+                        ProgressPayload {
+                            file_id: &id_for_events,
+                            percent: pct,
+                        },
+                    );
+                }
+            }
+            CommandEvent::Terminated(payload) => {
+                registry.remove(&file_id);
+                if payload.code != Some(0) {
+                    // Clean up partial output
+                    let _ = std::fs::remove_file(&output);
+                    return Err(format!(
+                        "sidecar exited with code {:?}",
+                        payload.code
+                    ));
+                }
+                return Ok(output.to_string_lossy().into_owned());
+            }
+            CommandEvent::Error(e) => {
+                registry.remove(&file_id);
+                let _ = std::fs::remove_file(&output);
+                return Err(format!("sidecar error: {e}"));
+            }
+            _ => {}
+        }
+    }
+
+    registry.remove(&file_id);
+    Err("sidecar event stream closed unexpectedly".to_string())
+}
+
+#[tauri::command]
+pub fn cancel_upscale(
+    registry: State<'_, ProcessRegistry>,
+    file_id: String,
+) -> Result<(), String> {
+    registry.kill(&file_id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
