@@ -21,7 +21,7 @@ describe("FileRow", () => {
   it("shows running percent", () => {
     render(
       <FileRow
-        file={{ ...base, status: "running", percent: 42.5 }}
+        file={{ ...base, status: "running", percent: 42.4 }}
         onPreview={() => {}}
         onCancel={() => {}}
       />
