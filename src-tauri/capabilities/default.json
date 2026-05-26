@@ -19,6 +19,7 @@
             "-o", { "validator": "^.+$" },
             "-s", { "validator": "^(2|3|4)$" },
             "-n", { "validator": "^realesrgan-x4plus(-anime)?$" },
+            "-m", { "validator": "^.+$" },
             "-f", { "validator": "^(png|jpg|webp)$" }
           ]
         }
