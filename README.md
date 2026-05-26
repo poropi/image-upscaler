@@ -5,6 +5,10 @@ Real-ESRGAN を使った画像アップスケーリング macOS アプリ。
 
 設計書: [docs/superpowers/specs/2026-05-27-upscaler-mvp-design.md](docs/superpowers/specs/2026-05-27-upscaler-mvp-design.md)
 
+## ダウンロード
+
+最新の `.dmg` は **[Releases ページ](https://github.com/poropi/image-upscaler/releases/latest)** から取得してください。
+
 ## 動作環境
 
 - macOS 11.0 以上
@@ -64,3 +68,8 @@ npm run tauri build -- --target aarch64-apple-darwin
 ```
 
 詳細は `docs/superpowers/specs/` 配下のスペックを参照。
+
+## ライセンス
+
+- 本アプリのソースコード: [MIT License](LICENSE)
+- 同梱している Real-ESRGAN バイナリ・モデル、および ncnn フレームワークは BSD 3-Clause ライセンス。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照。
