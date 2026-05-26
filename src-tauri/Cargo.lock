@@ -1698,7 +1698,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "imageupscaling-scaffold"
+name = "image-upscaler"
 version = "0.1.0"
 dependencies = [
  "once_cell",

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    imageupscaling_scaffold_lib::run()
+    image_upscaler_lib::run()
 }
