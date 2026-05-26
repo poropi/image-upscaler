@@ -13,7 +13,7 @@ function App() {
     <div className="min-h-screen bg-zinc-100 p-6">
       <div className="mx-auto max-w-5xl">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold text-zinc-900">imageUpscaling</h1>
+          <h1 className="text-2xl font-bold text-zinc-900">Image Upscaler</h1>
           <p className="text-sm text-zinc-500">
             Real-ESRGAN による画像高解像度化
           </p>
